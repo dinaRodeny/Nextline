@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: user <user@student.42.fr>                  +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/30 21:10:56 by user              #+#    #+#             */
+/*   Updated: 2026/11/30 23:40:58 by user             ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include <fcntl.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -5,21 +17,14 @@
 
 int	main(int argc, char **argv)
 {
-	int		fd;
+	int		fd;	
 	char	*line;
 
-	if (argc != 2)
-		return (1);
-	fd = open(argv[1], O_RDONLY);
-	if (fd == -1)
-		return (1);
-	line = get_next_line(fd);
-	while (line)
-	{
-		printf("%s", line);
-		free(line);
-		line = get_next_line(fd);
-	}
+		
+	fd = open("file.txt", O_RDONLY);
+		get_next_line(fd);
+		printf("%s", get_next_line(fd));
+	
 	close(fd);
 	return (0);
 }

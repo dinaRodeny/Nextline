@@ -5,6 +5,6 @@
 ## Build
 
 ```bash
-cc -Wall -Wextra -Werror -DBUFFER_SIZE=42 main.c get_next_line.c -o gnl
+cc -Wall -Wextra -Werror -DBUFFER_SIZE=42 main.c get_next_line.c get_next_line_utils.c -o gnl
 ./gnl test.txt
 ```

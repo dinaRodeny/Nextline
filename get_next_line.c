@@ -1,148 +1,109 @@
-#include "get_next_line.h"
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: user <user@student.42.fr>                  +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/30 21:10:56 by user              #+#    #+#             */
+/*   Updated: 2026/12/01 12:16:15 by user             ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
-static char	*ft_str_join(char *s1, char *s2)
+#include <stdio.h>
+#define FD_MAX 1024
+
+char	*ft_read(int fd, char *str)
 {
-	char	*join;
-	size_t	i;
-	size_t	j;
-
-	i = 0;
-	j = 0;
-	while (s1 && s1[i])
-		i++;
-	while (s2 && s2[j])
-		j++;
-	join = malloc(i + j + 1);
-	if (!join)
-	{
-		free(s1);
+	char	*buffer;
+	ssize_t	count;
+	count=1;
+	buffer = malloc(BUFFER_SIZE + 1);
+	if (!buffer)
 		return (NULL);
+	while (!ft_strchr(str, '\n')&& buffer!=0)
+	{
+		count = read(fd, buffer, BUFFER_SIZE);
+		if (count == -1)
+		{
+			free(buffer);
+			return (NULL);
+		}
+		buffer[count] = '\0';
+		str = ft_str_join(str, buffer);
 	}
-	i = 0;
-	j = 0;
-	while (s1 && s1[i])
-		join[j++] = s1[i++];
-	i = 0;
-	while (s2 && s2[i])
-		join[j++] = s2[i++];
-	join[j] = '\0';
-	free(s1);
-	return (join);
+	free(buffer);
+	buffer = NULL;
+	return (str);
 }
 
-static char	*ft_get_line(char *stash)
+char	*next_ryhme(char *str)
 {
 	char	*line;
-	size_t	i;
+	size_t	len;
 
-	if (!stash || !stash[0])
+	if (!str || !str[0])
 		return (NULL);
-	i = 0;
-	while (stash[i] && stash[i] != '\n')
-		i++;
-	if (stash[i] == '\n')
-		i++;
-	line = malloc(i + 1);
+	len = 0;
+	while (str[len] && str[len] != '\n')
+		len++;
+	if (str[len] == '\n')
+		len++;
+	line = malloc(len + 1);
 	if (!line)
 		return (NULL);
-	i = 0;
-	while (stash[i] && stash[i] != '\n')
+	len = 0;
+	while (str[len] && str[len] != '\n')
 	{
-		line[i] = stash[i];
-		i++;
+		line[len] = str[len];
+		len++;
 	}
-	if (stash[i] == '\n')
-		line[i++] = '\n';
-	line[i] = '\0';
+	if (str[len] == '\n')
+		line[len++] = '\n';
+	line[len] = '\0';
 	return (line);
 }
 
-static char	*ft_save_remainder(char *stash)
+char	*ft_ryhme(char *str)
 {
-	char	*remainder;
-	size_t	i;
-	size_t	j;
-
-	i = 0;
-	while (stash[i] && stash[i] != '\n')
-		i++;
-	if (!stash[i])
-	{
-		free(stash);
+	char	*rest;
+	size_t	start;
+	start=0;
+	if(!str)
 		return (NULL);
-	}
-	i++;
-	j = 0;
-	while (stash[i + j])
-		j++;
-	remainder = malloc(j + 1);
-	if (!remainder)
+	while(str[start])
 	{
-		free(stash);
-		return (NULL);
+		if(str[start]== '\n')
+		{
+			start++;
+			break;
+		}
+		start++;
+		rest = malloc( start + 1);
+		if(!rest)
+			return (NULL);
+			rest[start--]	= '\0';
+		while(start>=0)
+		{
+			rest[start] = str[start];
+			start--;
+		}
+		return (rest);
 	}
-	j = 0;
-	while (stash[i])
-		remainder[j++] = stash[i++];
-	remainder[j] = '\0';
-	free(stash);
-	return (remainder);
-}
 
-static int	ft_has_newline(char *stash)
-{
-	size_t	i;
-
-	i = 0;
-	if (!stash)
-		return (0);
-	while (stash[i])
-	{
-		if (stash[i] == '\n')
-			return (1);
-		i++;
-	}
-	return (0);
 }
 
 char	*get_next_line(int fd)
 {
-	static char	*stash;
-	char		buffer[BUFFER_SIZE];
+	static char	*str[FD_MAX];
 	char		*line;
-	ssize_t		read_count;
 
-	if (fd < 0 || BUFFER_SIZE <= 0)
+	if (fd < 0 || fd >= FD_MAX || BUFFER_SIZE <= 0|| read(fd,NULL,0) < 0)
 		return (NULL);
-	read_count = read(fd, buffer, BUFFER_SIZE);
-	while (read_count > 0)
-	{
-		buffer[read_count] = '\0';
-		stash = ft_str_join(stash, buffer);
-		if (!stash)
-		{
-			stash = NULL;
-			return (NULL);
-		}
-		if (ft_has_newline(stash))
-			break ;
-		read_count = read(fd, buffer, BUFFER_SIZE);
-	}
-	if (read_count == -1)
-	{
-		free(stash);
-		stash = NULL;
+	str[fd] = ft_read(fd, str[fd]);
+	if (!str[fd])
 		return (NULL);
-	}
-	if (!stash)
-		return (NULL);
-	line = ft_get_line(stash);
-	if (!line)
-	{
-		free(stash);
-		stash = NULL;
-		return (NULL);
-	}
-	stash = ft_save_remainder(stash);
+	line = next_ryhme(str[fd]);
+	str[fd] = ft_ryhme(str[fd]);
 	return (line);
 }
