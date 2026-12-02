@@ -1,109 +1,93 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   get_next_line.c                                    :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: user <user@student.42.fr>                  +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/30 21:10:56 by user              #+#    #+#             */
-/*   Updated: 2026/12/01 12:16:15 by user             ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
+#include "get_next_line.h"
 
-#include <stdio.h>
-#define FD_MAX 1024
 
-char	*ft_read(int fd, char *str)
+char	*read_and_stash(int fd, char *str)
 {
 	char	*buffer;
-	ssize_t	count;
-	count=1;
-	buffer = malloc(BUFFER_SIZE + 1);
+	int		bytes_read;
+	char	*temp;
+
+	buffer = malloc((BUFFER_SIZE + 1) * sizeof(char));
 	if (!buffer)
 		return (NULL);
-	while (!ft_strchr(str, '\n')&& buffer!=0)
+	bytes_read = 1;
+	while (!ft_strchr(str, '\n') && bytes_read > 0)
 	{
-		count = read(fd, buffer, BUFFER_SIZE);
-		if (count == -1)
+		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		if (bytes_read == -1)
 		{
-			free(buffer);
-			return (NULL);
+			free(str);
+			return (free(buffer), NULL);
 		}
-		buffer[count] = '\0';
-		str = ft_str_join(str, buffer);
+		if (bytes_read == 0)
+			break ;
+		buffer[bytes_read] = '\0';
+		temp = str;
+		str = ft_str_join(temp, buffer);
+		free(temp);
 	}
-	free(buffer);
-	buffer = NULL;
-	return (str);
+	return (free(buffer), str);
 }
 
-char	*next_ryhme(char *str)
+char	*extract_line(char *str)
 {
+	int		i;
 	char	*line;
-	size_t	len;
 
 	if (!str || !str[0])
 		return (NULL);
-	len = 0;
-	while (str[len] && str[len] != '\n')
-		len++;
-	if (str[len] == '\n')
-		len++;
-	line = malloc(len + 1);
+	i = 0;
+	while (str[i] && str[i] != '\n')
+		i++;
+	if (str[i] == '\n')
+		i++;
+	line = malloc((i + 1) * sizeof(char));
 	if (!line)
 		return (NULL);
-	len = 0;
-	while (str[len] && str[len] != '\n')
+	i = 0;
+	while (str[i] && str[i] != '\n')
 	{
-		line[len] = str[len];
-		len++;
+		line[i] = str[i];
+		i++;
 	}
-	if (str[len] == '\n')
-		line[len++] = '\n';
-	line[len] = '\0';
+	if (str[i] == '\n')
+		line[i++] = '\n';
+	line[i] = '\0';
 	return (line);
 }
 
-char	*ft_ryhme(char *str)
+char	*clean_stash(char *str)
 {
-	char	*rest;
-	size_t	start;
-	start=0;
-	if(!str)
-		return (NULL);
-	while(str[start])
-	{
-		if(str[start]== '\n')
-		{
-			start++;
-			break;
-		}
-		start++;
-		rest = malloc( start + 1);
-		if(!rest)
-			return (NULL);
-			rest[start--]	= '\0';
-		while(start>=0)
-		{
-			rest[start] = str[start];
-			start--;
-		}
-		return (rest);
-	}
+	int		i;
+	char	*new_str;
 
+	if (!str)
+		return (NULL);
+	i = 0;
+	while (str[i] && str[i] != '\n')
+		i++;
+	if (str[i] == '\0' || str[i + 1] == '\0')
+		return (free(str), NULL);
+	new_str = ft_strdup(str + i + 1);
+    //printf("stash:%s\n",stash);
+	free(str); 
+    
+    //printf("new_stash:%s\n",new_stash);
+	return (new_str);
+   
 }
 
 char	*get_next_line(int fd)
 {
-	static char	*str[FD_MAX];
+	static char	*str;
 	char		*line;
 
-	if (fd < 0 || fd >= FD_MAX || BUFFER_SIZE <= 0|| read(fd,NULL,0) < 0)
+	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	str[fd] = ft_read(fd, str[fd]);
-	if (!str[fd])
+	str = read_and_stash(fd, str);
+	if (!str)
 		return (NULL);
-	line = next_ryhme(str[fd]);
-	str[fd] = ft_ryhme(str[fd]);
+	line = extract_line(str);
+	str = clean_stash(str);
 	return (line);
 }

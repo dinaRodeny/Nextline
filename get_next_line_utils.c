@@ -6,7 +6,7 @@
 /*   By: user <user@student.42.fr>                  +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 21:10:56 by user              #+#    #+#             */
-/*   Updated: 2026/11/30 21:10:56 by user             ###   ########.fr       */
+/*   Updated: 2026/12/02 20:47:12 by user             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,11 +41,10 @@ char	*ft_strdup(const char *str)
 	dup[i] = '\0';
 	return (dup);
 }
-
+// we use it to make sure that we didn't reach to the end of the file and we didn't find a new line character in the stash
 char	*ft_strchr(const char *str, int c)
 {
 	size_t	i;
-
 	if (!str)
 		return (NULL);
 	i = 0;
